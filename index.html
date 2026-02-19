@@ -2,7 +2,7 @@
 <html class="dark" lang="en">
 <head>
     <meta charset="utf-8"/>
-    <!-- Viewport adjustment for mobile: disable zooming and cover notch area -->
+    <!-- Viewport adjustment: cover notch area (viewport-fit=cover) and disable zoom -->
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
     
     <title>Traveler Currency Converter</title>
@@ -10,15 +10,9 @@
     <!-- ================================================================================== -->
     <!--                               iPhone Web App Icon 設定                              -->
     <!-- ================================================================================== -->
-    <!-- 
-         這裡使用了 Base64 編碼的 SVG Icon。
-         圖案設計：深色圓角矩形背景 (#1E293B) + 綠色雙向箭頭 (#00ff9d)
-         優點：直接內嵌在程式碼中，不需要外部圖檔連結。
-    -->
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzFFMjkzQiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTUlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjMwMCIgZmlsbD0iIzAwZmY5ZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuKHhjwvdGV4dD48L3N2Zz4=">
-    
-    <!-- 網頁標籤 Icon (Favicon) 也一併設定 -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzFFMjkzQiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTUlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjMwMCIgZmlsbD0iIzAwZmY5ZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuKHhjwvdGV4dD48L3N2Zz4=">
+    <!-- 請在下方 href="..." 裡面貼上你的 Base64 Icon 字串 -->
+    <link rel="apple-touch-icon" href="data:image/png;base64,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">
+    <link rel="icon" type="image/svg+xml" href="data:image/png;base64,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">
 
     <!-- 開啟 iPhone 全螢幕模式 (加入主畫面後隱藏瀏覽器網址列) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +24,7 @@
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-    <!-- Material Symbols -->
+    <!-- Material Symbols (Ensure FILL axis is available) -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     
     <!-- Vue 3 -->
@@ -45,32 +39,44 @@
                 extend: {
                     colors: {
                         "primary": "#00ff9d", 
-                        "warning": "#FF8A00", // Offline state
+                        "warning": "#FF8A00",
                         "background-light": "#f5f8f7",
-                        "background-dark": "#121a24", // Darker background for mobile OLED
+                        "background-dark": "#0f172a", // Darker for OLED
                         "card-dark": "#1E293B",
-                        "keypad-bg": "#ffffff",
                         "keypad-bg-dark": "#1E293B",
-                        "key-btn": "#F1F5F9",
+                        "key-btn": "#F8FAFC",
                         "key-btn-dark": "#334155",
                     },
                     fontFamily: {
                         "display": ["Space Grotesk", "sans-serif"]
                     },
                     borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px"},
-                    screens: {
-                        'xs': '375px', // Small mobile
-                    }
                 },
             },
         }
     </script>
     <style>
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        /* iOS Safe Area Utilities */
+        .pt-safe-top {
+            padding-top: env(safe-area-inset-top);
+        }
+        .pb-safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Material Symbols Filled State */
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom Scrollbar (Hidden) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         
         .tabular-nums { font-variant-numeric: tabular-nums; }
         
@@ -83,28 +89,14 @@
             z-index: 10;
         }
 
-        /* Keypad Active State Animation & Haptics Simulation */
+        /* Keypad Active State Animation */
         .keypad-btn {
             touch-action: manipulation;
         }
         .keypad-btn:active {
-            transform: scale(0.92);
-            background-color: rgba(0, 255, 157, 0.1);
+            transform: scale(0.95);
+            filter: brightness(0.9);
             transition: transform 0.05s ease-out;
-        }
-
-        /* Hide Scrollbar for horizontal scroll areas */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* iOS Safe Area adjustments */
-        .pb-safe {
-            padding-bottom: env(safe-area-inset-bottom);
         }
     </style>
 </head>
@@ -112,52 +104,62 @@
 
 <div id="app" class="h-full flex flex-col relative">
     
-    <!-- Navbar (Compact for Mobile) -->
-    <header class="flex-shrink-0 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#121a24]/90 backdrop-blur-md z-50 pt-safe-top">
-        <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+    <!-- Navbar (Dynamic Island Safe Area) -->
+    <header class="flex-shrink-0 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#0f172a]/90 backdrop-blur-md z-50 pt-safe-top transition-all">
+        <div class="px-4 h-12 flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <div class="flex items-center justify-center size-8 rounded-lg bg-primary/20 text-primary">
-                    <span class="material-symbols-outlined text-xl">currency_exchange</span>
+                <div class="flex items-center justify-center size-7 rounded-lg bg-primary/20 text-primary">
+                    <span class="material-symbols-outlined text-lg">currency_exchange</span>
                 </div>
-                <span class="font-bold text-lg tracking-tight text-slate-800 dark:text-white">TravelConvert</span>
+                <span class="font-bold text-base tracking-tight text-slate-800 dark:text-white">TravelConvert</span>
             </div>
             
             <!-- Connectivity Pill (Compact) -->
             <div :class="[
-                'flex items-center gap-2 px-3 py-1 rounded-full border transition-all duration-300',
+                'flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all duration-300',
                 isOnline 
                     ? 'bg-primary/5 border-primary/20 text-primary' 
                     : 'bg-warning/10 border-warning/20 text-warning'
             ]">
-                <span class="relative flex h-2 w-2">
-                    <span :class="['relative inline-flex rounded-full h-2 w-2', isOnline ? 'bg-primary' : 'bg-warning']"></span>
+                <span class="relative flex h-1.5 w-1.5">
+                    <span :class="['relative inline-flex rounded-full h-1.5 w-1.5', isOnline ? 'bg-primary' : 'bg-warning']"></span>
                 </span>
-                <span class="text-[10px] font-bold tracking-wide uppercase">{{ isOnline ? 'ONLINE' : 'OFFLINE' }}</span>
+                <span class="text-[9px] font-bold tracking-wide uppercase">{{ isOnline ? 'ONLINE' : 'OFFLINE' }}</span>
             </div>
         </div>
     </header>
 
-    <!-- Main Content (Scrollable Top Section) -->
-    <main class="flex-1 overflow-y-auto overflow-x-hidden p-4 pb-24 lg:pb-4 lg:flex lg:justify-center lg:items-center">
-        <div class="w-full max-w-4xl lg:flex lg:gap-8 lg:items-start lg:h-auto">
+    <!-- Main Content (Flex-1 to take remaining space, min-h-0 to allow flex compression) -->
+    <main class="flex-1 flex flex-col min-h-0 p-3 lg:justify-center lg:items-center">
+        
+        <div class="w-full max-w-md mx-auto flex flex-col h-full gap-2">
             
-            <!-- Cards Container -->
-            <div class="flex flex-col gap-3 lg:gap-4 lg:flex-1">
-                
-                <!-- Error Message -->
-                <div v-if="errorMsg" class="bg-red-500/10 border border-red-500/50 text-red-500 px-4 py-2 rounded-lg flex items-center gap-2 text-sm mb-2">
-                    <span class="material-symbols-outlined text-lg">error</span>
-                    {{ errorMsg }}
-                </div>
+            <!-- Error Message -->
+            <div v-if="errorMsg" class="flex-shrink-0 bg-red-500/10 border border-red-500/50 text-red-500 px-3 py-1.5 rounded-lg flex items-center gap-2 text-xs">
+                <span class="material-symbols-outlined text-base">error</span>
+                {{ errorMsg }}
+            </div>
 
+            <!-- Conversion Area (Takes remaining space evenly) -->
+            <div class="flex-1 flex flex-col justify-center gap-2 relative">
+                
                 <!-- From Card -->
-                <div class="bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative group">
-                    <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1 block">From</label>
+                <div class="flex-1 bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative group flex flex-col justify-center min-h-[100px]">
+                    <div class="flex justify-between items-start mb-1">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">From</label>
+                         <!-- Star Button (From) -->
+                         <button @click="togglePin(baseCurrency)" :class="{'text-yellow-400': isPinned(baseCurrency), 'text-slate-300 dark:text-slate-600': !isPinned(baseCurrency)}">
+                            <span :class="['material-symbols-outlined text-xl', isPinned(baseCurrency) ? 'filled' : '']">
+                                {{ isPinned(baseCurrency) ? 'star' : 'star_border' }}
+                            </span>
+                        </button>
+                    </div>
+
                     <div class="flex justify-between items-center">
-                        <div class="relative flex items-center gap-2 px-2 py-1 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
-                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm" 
+                        <div class="relative flex items-center gap-2 px-1.5 py-1 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm flex-shrink-0" 
                                  :style="{ backgroundImage: `url(${getFlagUrl(baseCurrency)})` }"></div>
-                            <span class="text-2xl font-bold">{{ baseCurrency }}</span>
+                            <span class="text-3xl font-bold">{{ baseCurrency }}</span>
                             <span class="material-symbols-outlined text-slate-400">expand_more</span>
                             <select v-model="baseCurrency" @change="fetchRates" class="currency-select">
                                 <optgroup label="Starred">
@@ -168,36 +170,39 @@
                                 </optgroup>
                             </select>
                         </div>
-                        <div class="text-right">
-                            <input v-model="amountStr" readonly class="w-full bg-transparent border-none text-4xl font-bold text-right p-0 focus:ring-0 tabular-nums text-slate-900 dark:text-white cursor-default" placeholder="0">
+                        <div class="text-right flex-1 min-w-0 ml-2">
+                            <input v-model="amountStr" readonly class="w-full bg-transparent border-none text-4xl sm:text-5xl font-bold text-right p-0 focus:ring-0 tabular-nums text-slate-900 dark:text-white cursor-default truncate" placeholder="0">
                         </div>
                     </div>
                 </div>
 
-                <!-- Rate & Swap Row -->
-                <div class="flex items-center justify-between px-2 -my-1 relative z-10">
-                    <div class="text-xs text-slate-500 dark:text-slate-400 tabular-nums bg-background-light dark:bg-background-dark px-2 rounded-full">
+                <!-- Rate & Swap (Compact Middle) -->
+                <div class="flex items-center justify-between px-2 -my-4 relative z-10 h-8">
+                    <div class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums bg-background-light dark:bg-background-dark px-3 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 shadow-sm">
                         1 {{ baseCurrency }} ≈ {{ singleRate }} {{ targetCurrency }}
                     </div>
-                    <button @click="swapCurrencies" class="size-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary hover:text-slate-900 shadow-md flex items-center justify-center border-2 border-background-light dark:border-background-dark transition-transform active:rotate-180">
-                        <span class="material-symbols-outlined">swap_vert</span>
+                    <button @click="swapCurrencies" class="size-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary hover:text-slate-900 shadow-md flex items-center justify-center border-4 border-background-light dark:border-background-dark transition-transform active:rotate-180">
+                        <span class="material-symbols-outlined text-xl">swap_vert</span>
                     </button>
                 </div>
 
                 <!-- To Card -->
-                <div class="bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative">
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">To</label>
-                        <button @click="togglePin(targetCurrency)" :class="{'text-yellow-500': isPinned(targetCurrency), 'text-slate-300': !isPinned(targetCurrency)}">
-                            <span class="material-symbols-outlined text-lg">{{ isPinned(targetCurrency) ? 'star' : 'star_border' }}</span>
+                <div class="flex-1 bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative flex flex-col justify-center min-h-[100px]">
+                    <div class="flex justify-between items-start mb-1">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">To</label>
+                        <!-- Star Button (To) -->
+                        <button @click="togglePin(targetCurrency)" :class="{'text-yellow-400': isPinned(targetCurrency), 'text-slate-300 dark:text-slate-600': !isPinned(targetCurrency)}">
+                             <span :class="['material-symbols-outlined text-xl', isPinned(targetCurrency) ? 'filled' : '']">
+                                {{ isPinned(targetCurrency) ? 'star' : 'star_border' }}
+                            </span>
                         </button>
                     </div>
                     
                     <div class="flex justify-between items-center">
-                        <div class="relative flex items-center gap-2 px-2 py-1 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
-                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm" 
+                        <div class="relative flex items-center gap-2 px-1.5 py-1 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm flex-shrink-0" 
                                  :style="{ backgroundImage: `url(${getFlagUrl(targetCurrency)})` }"></div>
-                            <span class="text-2xl font-bold">{{ targetCurrency }}</span>
+                            <span class="text-3xl font-bold">{{ targetCurrency }}</span>
                             <span class="material-symbols-outlined text-slate-400">expand_more</span>
                             <select v-model="targetCurrency" class="currency-select">
                                 <optgroup label="Starred">
@@ -208,75 +213,66 @@
                                 </optgroup>
                             </select>
                         </div>
-                        <div class="text-right">
-                             <input :value="convertedAmountFormatted" readonly class="w-full bg-transparent border-none text-4xl font-bold text-primary text-right p-0 focus:ring-0 tabular-nums cursor-default" placeholder="0">
+                        <div class="text-right flex-1 min-w-0 ml-2">
+                             <input :value="convertedAmountFormatted" readonly class="w-full bg-transparent border-none text-4xl sm:text-5xl font-bold text-primary text-right p-0 focus:ring-0 tabular-nums cursor-default truncate" placeholder="0">
                         </div>
                     </div>
                 </div>
 
-                <!-- Last Update Text -->
-                <p class="text-[10px] text-center text-slate-400 mt-2">{{ lastUpdatedText }}</p>
-
             </div>
 
-             <!-- Desktop Placeholder for Keypad (Hidden on mobile, layout only) -->
-             <div class="hidden lg:block w-[360px]">
-                 <!-- This space will be filled by the fixed position keypad logic on mobile, 
-                      or we can move the keypad here structurally for desktop. 
-                      For now, we keep the keypad fixed at bottom for mobile-first feel. -->
-             </div>
+             <!-- Last Update Info -->
+             <p class="flex-shrink-0 text-[10px] text-center text-slate-400 dark:text-slate-500 pb-1">{{ lastUpdatedText }}</p>
         </div>
     </main>
 
-    <!-- Bottom Sheet Keypad (Fixed) -->
-    <div class="flex-shrink-0 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] z-40 pb-safe lg:relative lg:border-none lg:shadow-none lg:bg-transparent lg:w-[360px] lg:mx-auto">
+    <!-- Bottom Sheet Keypad (Fixed & Compact) -->
+    <div class="flex-shrink-0 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] z-40 pb-safe-bottom">
         
         <!-- Quick Favorites Bar -->
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700/50 flex gap-3 overflow-x-auto no-scrollbar items-center">
-            <span class="text-[10px] font-bold text-slate-400 uppercase flex-shrink-0">Quick:</span>
+        <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-700/50 flex gap-2 overflow-x-auto no-scrollbar items-center">
             <button v-for="pinCode in pinnedCodes.filter(c => c !== baseCurrency && c !== targetCurrency)" 
                 :key="pinCode"
                 @click="targetCurrency = pinCode; vibrate(20)"
                 class="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 active:scale-95 transition-transform">
                 <div class="w-4 h-3 rounded-[2px] bg-cover bg-center" :style="{ backgroundImage: `url(${getFlagUrl(pinCode)})` }"></div>
-                <span class="text-sm font-bold dark:text-slate-200">{{ pinCode }}</span>
+                <span class="text-xs font-bold dark:text-slate-200">{{ pinCode }}</span>
             </button>
-            <button @click="document.querySelector('.currency-select').focus(); vibrate(20)" class="flex-shrink-0 size-8 flex items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-slate-400 active:bg-slate-100 dark:active:bg-slate-700">
+             <button @click="document.querySelector('.currency-select').focus(); vibrate(20)" class="flex-shrink-0 size-8 flex items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-slate-400 active:bg-slate-100 dark:active:bg-slate-700">
                 <span class="material-symbols-outlined text-lg">add</span>
             </button>
         </div>
 
-        <!-- Numeric Keypad Grid -->
-        <div class="p-4 grid grid-cols-4 gap-3 md:gap-4 max-w-md mx-auto">
-            <!-- Row 1 -->
-            <button @click="keypadInput('7')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">7</button>
-            <button @click="keypadInput('8')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">8</button>
-            <button @click="keypadInput('9')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">9</button>
-            <button @click="keypadAction('backspace')" class="keypad-btn col-span-1 h-14 rounded-xl bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-300 dark:border-slate-800 flex items-center justify-center">
-                <span class="material-symbols-outlined">backspace</span>
+        <!-- Numeric Keypad Grid (4x4) -->
+        <div class="p-3 grid grid-cols-4 gap-2 max-w-md mx-auto">
+            
+            <!-- Row 1: 7, 8, 9, Backspace (Starts) -->
+            <button @click="keypadInput('7')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">7</button>
+            <button @click="keypadInput('8')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">8</button>
+            <button @click="keypadInput('9')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">9</button>
+            <!-- Backspace (Spans 2 Rows) -->
+            <button @click="keypadAction('backspace')" class="keypad-btn row-span-2 rounded-xl bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-white shadow-sm flex items-center justify-center">
+                <span class="material-symbols-outlined text-2xl">backspace</span>
             </button>
 
-            <!-- Row 2 -->
-            <button @click="keypadInput('4')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">4</button>
-            <button @click="keypadInput('5')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">5</button>
-            <button @click="keypadInput('6')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">6</button>
-            <button @click="keypadAction('clear')" class="keypad-btn col-span-1 h-14 rounded-xl bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-sm shadow-sm border-b-2 border-red-200 dark:border-red-900/50 uppercase tracking-wider">AC</button>
+            <!-- Row 2: 4, 5, 6 -->
+            <button @click="keypadInput('4')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">4</button>
+            <button @click="keypadInput('5')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">5</button>
+            <button @click="keypadInput('6')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">6</button>
 
-            <!-- Row 3 -->
-            <button @click="keypadInput('1')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">1</button>
-            <button @click="keypadInput('2')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">2</button>
-            <button @click="keypadInput('3')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">3</button>
-            <!-- 0 Button (Double Width) -->
-            <button @click="keypadInput('0')" class="keypad-btn col-span-1 row-span-2 h-full rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900 flex items-center justify-center">0</button>
+            <!-- Row 3: 1, 2, 3, AC (Starts) -->
+            <button @click="keypadInput('1')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">1</button>
+            <button @click="keypadInput('2')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">2</button>
+            <button @click="keypadInput('3')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">3</button>
+             <!-- AC (Spans 2 Rows) -->
+            <button @click="keypadAction('clear')" class="keypad-btn row-span-2 rounded-xl bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-sm shadow-sm uppercase tracking-wider flex items-center justify-center">AC</button>
 
-            <!-- Row 4 -->
-             <button @click="keypadInput('00')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">00</button>
-            <button @click="keypadInput('.')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-bold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">.</button>
-            <div class="col-span-1"></div> <!-- Spacer since 0 takes this spot visually in grid logic if needed, but here 0 is row-span-2 on the right? No, let's adjust layout to standard calc -->
+            <!-- Row 4: 00, 0, . -->
+            <button @click="keypadInput('00')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-lg font-medium text-slate-700 dark:text-white shadow-sm">00</button>
+            <button @click="keypadInput('0')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-medium text-slate-700 dark:text-white shadow-sm">0</button>
+            <button @click="keypadInput('.')" class="keypad-btn h-12 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-bold text-slate-700 dark:text-white shadow-sm">.</button>
+            
         </div>
-        
-        <!-- Safe Area Spacer for iOS Home Bar -->
-        <div class="h-6 w-full"></div>
     </div>
 </div>
 
@@ -343,6 +339,8 @@
             });
 
             const convertedAmountFormatted = computed(() => {
+                // Formatting for display only
+                if (!amountStr.value || amountStr.value === '0') return '0';
                 return convertedAmount.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             });
 
@@ -407,7 +405,7 @@
             };
 
             const keypadAction = (action) => {
-                vibrate(25); // Stronger vibration for delete
+                vibrate(25); 
                 if (action === 'clear') {
                     amountStr.value = '0';
                 } else if (action === 'backspace') {
