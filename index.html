@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <!-- Viewport adjustment for mobile: disable zooming and cover notch area -->
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+    
+    <title>Traveler Currency Converter</title>
+
+    <!-- ================================================================================== -->
+    <!--                               iPhone Web App Icon 設定                              -->
+    <!-- ================================================================================== -->
+    <!-- 
+         這裡使用了 Base64 編碼的 SVG Icon。
+         圖案設計：深色圓角矩形背景 (#1E293B) + 綠色雙向箭頭 (#00ff9d)
+         優點：直接內嵌在程式碼中，不需要外部圖檔連結。
+    -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzFFMjkzQiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTUlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjMwMCIgZmlsbD0iIzAwZmY5ZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuKHhjwvdGV4dD48L3N2Zz4=">
+    
+    <!-- 網頁標籤 Icon (Favicon) 也一併設定 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzFFMjkzQiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTUlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjMwMCIgZmlsbD0iIzAwZmY5ZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuKHhjwvdGV4dD48L3N2Zz4=">
+
+    <!-- 開啟 iPhone 全螢幕模式 (加入主畫面後隱藏瀏覽器網址列) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- 設定狀態列顏色 (default / black / black-translucent) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- ================================================================================== -->
+
+    <!-- Google Fonts: Space Grotesk -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Tailwind CSS with Config -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00ff9d", 
+                        "warning": "#FF8A00", // Offline state
+                        "background-light": "#f5f8f7",
+                        "background-dark": "#121a24", // Darker background for mobile OLED
+                        "card-dark": "#1E293B",
+                        "keypad-bg": "#ffffff",
+                        "keypad-bg-dark": "#1E293B",
+                        "key-btn": "#F1F5F9",
+                        "key-btn-dark": "#334155",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px"},
+                    screens: {
+                        'xs': '375px', // Small mobile
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        
+        /* Hidden Select Hack */
+        .currency-select {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Keypad Active State Animation & Haptics Simulation */
+        .keypad-btn {
+            touch-action: manipulation;
+        }
+        .keypad-btn:active {
+            transform: scale(0.92);
+            background-color: rgba(0, 255, 157, 0.1);
+            transition: transform 0.05s ease-out;
+        }
+
+        /* Hide Scrollbar for horizontal scroll areas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* iOS Safe Area adjustments */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased transition-colors duration-200 h-[100dvh] w-full overflow-hidden flex flex-col">
+
+<div id="app" class="h-full flex flex-col relative">
+    
+    <!-- Navbar (Compact for Mobile) -->
+    <header class="flex-shrink-0 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#121a24]/90 backdrop-blur-md z-50 pt-safe-top">
+        <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="flex items-center justify-center size-8 rounded-lg bg-primary/20 text-primary">
+                    <span class="material-symbols-outlined text-xl">currency_exchange</span>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-800 dark:text-white">TravelConvert</span>
+            </div>
+            
+            <!-- Connectivity Pill (Compact) -->
+            <div :class="[
+                'flex items-center gap-2 px-3 py-1 rounded-full border transition-all duration-300',
+                isOnline 
+                    ? 'bg-primary/5 border-primary/20 text-primary' 
+                    : 'bg-warning/10 border-warning/20 text-warning'
+            ]">
+                <span class="relative flex h-2 w-2">
+                    <span :class="['relative inline-flex rounded-full h-2 w-2', isOnline ? 'bg-primary' : 'bg-warning']"></span>
+                </span>
+                <span class="text-[10px] font-bold tracking-wide uppercase">{{ isOnline ? 'ONLINE' : 'OFFLINE' }}</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (Scrollable Top Section) -->
+    <main class="flex-1 overflow-y-auto overflow-x-hidden p-4 pb-24 lg:pb-4 lg:flex lg:justify-center lg:items-center">
+        <div class="w-full max-w-4xl lg:flex lg:gap-8 lg:items-start lg:h-auto">
+            
+            <!-- Cards Container -->
+            <div class="flex flex-col gap-3 lg:gap-4 lg:flex-1">
+                
+                <!-- Error Message -->
+                <div v-if="errorMsg" class="bg-red-500/10 border border-red-500/50 text-red-500 px-4 py-2 rounded-lg flex items-center gap-2 text-sm mb-2">
+                    <span class="material-symbols-outlined text-lg">error</span>
+                    {{ errorMsg }}
+                </div>
+
+                <!-- From Card -->
+                <div class="bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative group">
+                    <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1 block">From</label>
+                    <div class="flex justify-between items-center">
+                        <div class="relative flex items-center gap-2 px-2 py-1 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm" 
+                                 :style="{ backgroundImage: `url(${getFlagUrl(baseCurrency)})` }"></div>
+                            <span class="text-2xl font-bold">{{ baseCurrency }}</span>
+                            <span class="material-symbols-outlined text-slate-400">expand_more</span>
+                            <select v-model="baseCurrency" @change="fetchRates" class="currency-select">
+                                <optgroup label="Starred">
+                                    <option v-for="curr in sortedPinnedCurrencies" :key="curr.code" :value="curr.code">★ {{ curr.code }}</option>
+                                </optgroup>
+                                <optgroup label="All">
+                                    <option v-for="curr in otherCurrencies" :key="curr.code" :value="curr.code">{{ curr.code }} - {{ curr.name }}</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="text-right">
+                            <input v-model="amountStr" readonly class="w-full bg-transparent border-none text-4xl font-bold text-right p-0 focus:ring-0 tabular-nums text-slate-900 dark:text-white cursor-default" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rate & Swap Row -->
+                <div class="flex items-center justify-between px-2 -my-1 relative z-10">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 tabular-nums bg-background-light dark:bg-background-dark px-2 rounded-full">
+                        1 {{ baseCurrency }} ≈ {{ singleRate }} {{ targetCurrency }}
+                    </div>
+                    <button @click="swapCurrencies" class="size-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary hover:text-slate-900 shadow-md flex items-center justify-center border-2 border-background-light dark:border-background-dark transition-transform active:rotate-180">
+                        <span class="material-symbols-outlined">swap_vert</span>
+                    </button>
+                </div>
+
+                <!-- To Card -->
+                <div class="bg-white dark:bg-card-dark rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 relative">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">To</label>
+                        <button @click="togglePin(targetCurrency)" :class="{'text-yellow-500': isPinned(targetCurrency), 'text-slate-300': !isPinned(targetCurrency)}">
+                            <span class="material-symbols-outlined text-lg">{{ isPinned(targetCurrency) ? 'star' : 'star_border' }}</span>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div class="relative flex items-center gap-2 px-2 py-1 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                            <div class="w-7 h-5 rounded bg-slate-200 bg-cover bg-center shadow-sm" 
+                                 :style="{ backgroundImage: `url(${getFlagUrl(targetCurrency)})` }"></div>
+                            <span class="text-2xl font-bold">{{ targetCurrency }}</span>
+                            <span class="material-symbols-outlined text-slate-400">expand_more</span>
+                            <select v-model="targetCurrency" class="currency-select">
+                                <optgroup label="Starred">
+                                    <option v-for="curr in sortedPinnedCurrencies" :key="curr.code" :value="curr.code">★ {{ curr.code }}</option>
+                                </optgroup>
+                                <optgroup label="All">
+                                    <option v-for="curr in otherCurrencies" :key="curr.code" :value="curr.code">{{ curr.code }} - {{ curr.name }}</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="text-right">
+                             <input :value="convertedAmountFormatted" readonly class="w-full bg-transparent border-none text-4xl font-bold text-primary text-right p-0 focus:ring-0 tabular-nums cursor-default" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Last Update Text -->
+                <p class="text-[10px] text-center text-slate-400 mt-2">{{ lastUpdatedText }}</p>
+
+            </div>
+
+             <!-- Desktop Placeholder for Keypad (Hidden on mobile, layout only) -->
+             <div class="hidden lg:block w-[360px]">
+                 <!-- This space will be filled by the fixed position keypad logic on mobile, 
+                      or we can move the keypad here structurally for desktop. 
+                      For now, we keep the keypad fixed at bottom for mobile-first feel. -->
+             </div>
+        </div>
+    </main>
+
+    <!-- Bottom Sheet Keypad (Fixed) -->
+    <div class="flex-shrink-0 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] z-40 pb-safe lg:relative lg:border-none lg:shadow-none lg:bg-transparent lg:w-[360px] lg:mx-auto">
+        
+        <!-- Quick Favorites Bar -->
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700/50 flex gap-3 overflow-x-auto no-scrollbar items-center">
+            <span class="text-[10px] font-bold text-slate-400 uppercase flex-shrink-0">Quick:</span>
+            <button v-for="pinCode in pinnedCodes.filter(c => c !== baseCurrency && c !== targetCurrency)" 
+                :key="pinCode"
+                @click="targetCurrency = pinCode; vibrate(20)"
+                class="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 active:scale-95 transition-transform">
+                <div class="w-4 h-3 rounded-[2px] bg-cover bg-center" :style="{ backgroundImage: `url(${getFlagUrl(pinCode)})` }"></div>
+                <span class="text-sm font-bold dark:text-slate-200">{{ pinCode }}</span>
+            </button>
+            <button @click="document.querySelector('.currency-select').focus(); vibrate(20)" class="flex-shrink-0 size-8 flex items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-slate-400 active:bg-slate-100 dark:active:bg-slate-700">
+                <span class="material-symbols-outlined text-lg">add</span>
+            </button>
+        </div>
+
+        <!-- Numeric Keypad Grid -->
+        <div class="p-4 grid grid-cols-4 gap-3 md:gap-4 max-w-md mx-auto">
+            <!-- Row 1 -->
+            <button @click="keypadInput('7')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">7</button>
+            <button @click="keypadInput('8')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">8</button>
+            <button @click="keypadInput('9')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">9</button>
+            <button @click="keypadAction('backspace')" class="keypad-btn col-span-1 h-14 rounded-xl bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-300 dark:border-slate-800 flex items-center justify-center">
+                <span class="material-symbols-outlined">backspace</span>
+            </button>
+
+            <!-- Row 2 -->
+            <button @click="keypadInput('4')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">4</button>
+            <button @click="keypadInput('5')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">5</button>
+            <button @click="keypadInput('6')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">6</button>
+            <button @click="keypadAction('clear')" class="keypad-btn col-span-1 h-14 rounded-xl bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-sm shadow-sm border-b-2 border-red-200 dark:border-red-900/50 uppercase tracking-wider">AC</button>
+
+            <!-- Row 3 -->
+            <button @click="keypadInput('1')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">1</button>
+            <button @click="keypadInput('2')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">2</button>
+            <button @click="keypadInput('3')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">3</button>
+            <!-- 0 Button (Double Width) -->
+            <button @click="keypadInput('0')" class="keypad-btn col-span-1 row-span-2 h-full rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900 flex items-center justify-center">0</button>
+
+            <!-- Row 4 -->
+             <button @click="keypadInput('00')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-xl font-semibold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">00</button>
+            <button @click="keypadInput('.')" class="keypad-btn col-span-1 h-14 rounded-xl bg-key-btn dark:bg-key-btn-dark text-2xl font-bold text-slate-700 dark:text-white shadow-sm border-b-2 border-slate-200 dark:border-slate-900">.</button>
+            <div class="col-span-1"></div> <!-- Spacer since 0 takes this spot visually in grid logic if needed, but here 0 is row-span-2 on the right? No, let's adjust layout to standard calc -->
+        </div>
+        
+        <!-- Safe Area Spacer for iOS Home Bar -->
+        <div class="h-6 w-full"></div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    createApp({
+        setup() {
+            // --- State ---
+            const amountStr = ref('1000'); 
+            const baseCurrency = ref('TWD');
+            const targetCurrency = ref('EUR');
+            const rates = ref({});
+            const lastUpdated = ref(null);
+            const isOnline = ref(navigator.onLine);
+            const errorMsg = ref('');
+            
+            const currencyMap = {
+                "TWD": "New Taiwan Dollar", "USD": "United States Dollar", "EUR": "Euro",
+                "JPY": "Japanese Yen", "GBP": "British Pound", "AUD": "Australian Dollar",
+                "CAD": "Canadian Dollar", "CHF": "Swiss Franc", "CNY": "Chinese Yuan",
+                "HKD": "Hong Kong Dollar", "NZD": "New Zealand Dollar", "KRW": "South Korean Won",
+                "SGD": "Singapore Dollar", "NOK": "Norwegian Krone", "DKK": "Danish Krone",
+                "SEK": "Swedish Krona", "THB": "Thai Baht", "VND": "Vietnamese Dong",
+                "MYR": "Malaysian Ringgit", "IDR": "Indonesian Rupiah", "PHP": "Philippine Peso"
+            };
+            
+            const pinnedCodes = ref(JSON.parse(localStorage.getItem('pinnedCurrencies')) || ['TWD', 'JPY', 'USD', 'EUR', 'KRW']);
+
+            // --- Computed ---
+            
+            const availableCurrencies = computed(() => {
+                const apiKeys = Object.keys(rates.value);
+                const mapKeys = Object.keys(currencyMap);
+                const uniqueKeys = [...new Set([...mapKeys, ...apiKeys])];
+                return uniqueKeys.map(code => ({
+                    code,
+                    name: currencyMap[code] || code
+                }));
+            });
+
+            const sortedPinnedCurrencies = computed(() => {
+                return availableCurrencies.value.filter(c => pinnedCodes.value.includes(c.code));
+            });
+
+            const otherCurrencies = computed(() => {
+                return availableCurrencies.value.filter(c => !pinnedCodes.value.includes(c.code))
+                    .sort((a, b) => a.code.localeCompare(b.code));
+            });
+
+            const currentRate = computed(() => {
+                if (!rates.value[targetCurrency.value]) return 0;
+                return rates.value[targetCurrency.value];
+            });
+
+            const singleRate = computed(() => {
+                 return currentRate.value ? currentRate.value.toFixed(4) : '---';
+            });
+
+            const convertedAmount = computed(() => {
+                const val = parseFloat(amountStr.value.replace(/,/g, ''));
+                if (isNaN(val)) return 0;
+                return val * currentRate.value;
+            });
+
+            const convertedAmountFormatted = computed(() => {
+                return convertedAmount.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            });
+
+            const lastUpdatedText = computed(() => {
+                if (!lastUpdated.value) return 'Never updated';
+                const date = new Date(lastUpdated.value);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                
+                if (diffMins < 1) return 'Updated just now';
+                if (diffMins < 60) return `Updated ${diffMins}m ago`;
+                const diffHours = Math.floor(diffMins / 60);
+                return `Updated ${diffHours}h ago`;
+            });
+
+            // --- Methods ---
+
+            const vibrate = (ms = 15) => {
+                if (navigator.vibrate) navigator.vibrate(ms);
+            };
+
+            const getFlagUrl = (currencyCode) => {
+                if (currencyCode === 'EUR') return 'https://flagcdn.com/w80/eu.png';
+                if (currencyCode === 'USD') return 'https://flagcdn.com/w80/us.png';
+                if (currencyCode === 'GBP') return 'https://flagcdn.com/w80/gb.png';
+                if (currencyCode === 'CNY') return 'https://flagcdn.com/w80/cn.png';
+                const countryCode = currencyCode.substring(0, 2).toLowerCase();
+                return `https://flagcdn.com/w80/${countryCode}.png`;
+            };
+
+            const swapCurrencies = () => {
+                vibrate(20);
+                const temp = baseCurrency.value;
+                baseCurrency.value = targetCurrency.value;
+                targetCurrency.value = temp;
+                fetchRates(); 
+            };
+
+            const isPinned = (code) => pinnedCodes.value.includes(code);
+
+            const togglePin = (code) => {
+                vibrate(20);
+                if (pinnedCodes.value.includes(code)) {
+                    pinnedCodes.value = pinnedCodes.value.filter(c => c !== code);
+                } else {
+                    pinnedCodes.value = [code, ...pinnedCodes.value];
+                }
+                localStorage.setItem('pinnedCurrencies', JSON.stringify(pinnedCodes.value));
+            };
+            
+            // Keypad Logic
+            const keypadInput = (char) => {
+                vibrate(10);
+                if (amountStr.value === '0' && char !== '.') {
+                    amountStr.value = char === '00' ? '0' : char;
+                } else {
+                    if (char === '.' && amountStr.value.includes('.')) return;
+                    if (amountStr.value.length > 12) return;
+                    amountStr.value += char;
+                }
+            };
+
+            const keypadAction = (action) => {
+                vibrate(25); // Stronger vibration for delete
+                if (action === 'clear') {
+                    amountStr.value = '0';
+                } else if (action === 'backspace') {
+                    if (amountStr.value.length <= 1) {
+                        amountStr.value = '0';
+                    } else {
+                        amountStr.value = amountStr.value.slice(0, -1);
+                    }
+                }
+            };
+
+            // --- API & Cache Logic ---
+
+            const fetchRates = async () => {
+                if (!navigator.onLine) {
+                    isOnline.value = false;
+                    loadFromCache();
+                    return;
+                }
+                
+                isOnline.value = true;
+                
+                try {
+                    const res = await fetch(`https://open.er-api.com/v6/latest/${baseCurrency.value}`);
+                    const data = await res.json();
+                    
+                    if (data.result === 'success') {
+                        rates.value = data.rates;
+                        lastUpdated.value = data.time_last_update_unix * 1000 || Date.now();
+                        errorMsg.value = '';
+                        
+                        const cacheKey = `rates_${baseCurrency.value}`;
+                        localStorage.setItem(cacheKey, JSON.stringify({
+                            rates: data.rates,
+                            timestamp: Date.now()
+                        }));
+                        localStorage.setItem('last_base_currency', baseCurrency.value);
+                    } else {
+                        throw new Error('API Error');
+                    }
+                } catch (e) {
+                    console.error("Fetch failed", e);
+                    loadFromCache(); 
+                    errorMsg.value = "Using cached rates (Network Error)";
+                }
+            };
+
+            const loadFromCache = () => {
+                const cacheKey = `rates_${baseCurrency.value}`;
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) {
+                    const data = JSON.parse(cached);
+                    rates.value = data.rates;
+                    lastUpdated.value = data.timestamp;
+                } else {
+                    errorMsg.value = "No offline data. Please connect once.";
+                }
+            };
+
+            // --- Lifecycle ---
+
+            onMounted(() => {
+                const lastBase = localStorage.getItem('last_base_currency');
+                if (lastBase) baseCurrency.value = lastBase;
+                fetchRates();
+
+                window.addEventListener('online', () => {
+                    isOnline.value = true;
+                    fetchRates();
+                });
+                window.addEventListener('offline', () => {
+                    isOnline.value = false;
+                });
+            });
+
+            return {
+                amountStr, baseCurrency, targetCurrency,
+                isOnline, lastUpdatedText, errorMsg,
+                sortedPinnedCurrencies, otherCurrencies,
+                convertedAmountFormatted, singleRate,
+                swapCurrencies, getFlagUrl,
+                fetchRates, isPinned, togglePin, pinnedCodes,
+                keypadInput, keypadAction, vibrate
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
